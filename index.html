@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>Vortex Tools — Modern Dynamic UI</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --h1: 270;
+      --h2: 325;
+      --h3: 195;
+      --primary: hsl(var(--h1), 90%, 64%);
+      --secondary: hsl(var(--h2), 90%, 60%);
+      --tertiary: hsl(var(--h3), 90%, 55%);
+      --glow-1: hsla(var(--h1), 90%, 60%, 0.35);
+      --glow-2: hsla(var(--h2), 90%, 58%, 0.30);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #06060b;
+      color: #f8fafc;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    .font-mono-code {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Latar Belakang Aurora Berwarna Hidup */
+    .aurora-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      overflow: hidden;
+      pointer-events: none;
+      background: radial-gradient(circle at 50% 0%, #10101f 0%, #050509 100%);
+    }
+
+    .aurora-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(95px);
+      opacity: 0.65;
+      pointer-events: none;
+      animation: floatOrb 14s ease-in-out infinite alternate;
+      transition: background 0.4s ease;
+    }
+
+    .orb-1 {
+      width: 460px;
+      height: 460px;
+      top: -120px;
+      left: -100px;
+      background: radial-gradient(circle, var(--primary), transparent 70%);
+    }
+
+    .orb-2 {
+      width: 420px;
+      height: 420px;
+      top: 30%;
+      right: -120px;
+      animation-delay: -5s;
+      background: radial-gradient(circle, var(--secondary), transparent 70%);
+    }
+
+    .orb-3 {
+      width: 400px;
+      height: 400px;
+      bottom: -140px;
+      left: 25%;
+      animation-delay: -9s;
+      background: radial-gradient(circle, var(--tertiary), transparent 70%);
+    }
+
+    @keyframes floatOrb {
+      0% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(35px, 25px) scale(1.08); }
+      100% { transform: translate(-25px, 40px) scale(0.95); }
+    }
+
+    .gradient-text {
+      background: linear-gradient(135deg, var(--primary), var(--secondary), var(--tertiary));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-size: 200% 200%;
+      animation: gradientShift 6s ease infinite;
+    }
+
+    .avatar-ring {
+      background: linear-gradient(135deg, var(--primary), var(--secondary), var(--tertiary));
+      background-size: 200% 200%;
+      animation: gradientShift 4s ease infinite;
+      box-shadow: 0 0 24px var(--glow-1);
+    }
+
+    @keyframes gradientShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    .glass-card {
+      background: rgba(17, 18, 28, 0.72);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      transition: transform 0.22s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    @media (hover: hover) {
+      .glass-card:hover {
+        transform: translateY(-4px);
+        border-color: var(--primary);
+        box-shadow: 0 14px 34px -12px var(--glow-1), 0 0 0 1px var(--glow-2);
+      }
+    }
+
+    .btn-vibrant {
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: #ffffff;
+      box-shadow: 0 6px 20px -6px var(--glow-1);
+      transition: transform 0.12s ease, filter 0.2s ease;
+      touch-action: manipulation;
+    }
+
+    .btn-vibrant:active {
+      transform: scale(0.95);
+    }
+
+    .badge-vibrant {
+      background: linear-gradient(135deg, hsla(var(--h1), 90%, 60%, 0.18), hsla(var(--h2), 90%, 60%, 0.18));
+      border: 1px solid hsla(var(--h1), 90%, 65%, 0.35);
+      color: #fff;
+    }
+
+    .filter-btn {
+      touch-action: manipulation;
+      user-select: none;
+      cursor: pointer;
+    }
+
+    .tab-active {
+      background: linear-gradient(135deg, var(--primary), var(--secondary)) !important;
+      color: #ffffff !important;
+      border-color: transparent !important;
+      box-shadow: 0 6px 18px -4px var(--glow-1);
+    }
+  </style>
+</head>
+<body class="flex flex-col justify-between selection:bg-fuchsia-500/30 selection:text-white">
+
+  <!-- Background Aurora -->
+  <div class="aurora-bg">
+    <div class="aurora-orb orb-1"></div>
+    <div class="aurora-orb orb-2"></div>
+    <div class="aurora-orb orb-3"></div>
+  </div>
+
+  <!-- Toast Notifikasi Global -->
+  <div id="globalToast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[100] px-4 py-2.5 rounded-full bg-slate-900/95 border border-white/15 text-xs font-bold text-white shadow-2xl opacity-0 pointer-events-none transition-all duration-300">
+    Tersalin!
+  </div>
+
+  <!-- Navbar -->
+  <header class="sticky top-0 z-50 border-b border-white/10 bg-[#07070d]/85 backdrop-blur-xl">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
+      <!-- Brand Vortex Tools -->
+      <a href="#" class="flex items-center gap-2.5 shrink-0">
+        <div class="w-9 h-9 rounded-xl btn-vibrant flex items-center justify-center font-extrabold text-base">
+          ⚡
+        </div>
+        <span class="font-extrabold text-lg tracking-tight">Vortex<span class="gradient-text">Tools</span></span>
+      </a>
+
+      <!-- Kontrol Warna Hidup & WhatsApp -->
+      <div class="flex items-center gap-2">
+        <!-- Preset Warna (Tampil di HP & Desktop) -->
+        <div class="flex items-center gap-1.5 bg-white/5 px-2 py-1.5 rounded-full border border-white/10">
+          <button type="button" onclick="setThemePreset(270, 325, 195)" class="w-4 h-4 sm:w-5 sm:h-5 rounded-full bg-gradient-to-tr from-purple-500 to-pink-500 active:scale-90 transition cursor-pointer" title="Cyber Aurora"></button>
+          <button type="button" onclick="setThemePreset(190, 230, 155)" class="w-4 h-4 sm:w-5 sm:h-5 rounded-full bg-gradient-to-tr from-cyan-400 to-blue-600 active:scale-90 transition cursor-pointer" title="Ocean Neon"></button>
+          <button type="button" onclick="setThemePreset(15, 345, 45)" class="w-4 h-4 sm:w-5 sm:h-5 rounded-full bg-gradient-to-tr from-orange-500 to-rose-500 active:scale-90 transition cursor-pointer" title="Tropical Sunset"></button>
+          <button type="button" onclick="setThemePreset(140, 175, 85)" class="w-4 h-4 sm:w-5 sm:h-5 rounded-full bg-gradient-to-tr from-emerald-400 to-teal-500 active:scale-90 transition cursor-pointer" title="Emerald Glow"></button>
+        </div>
+
+        <button type="button" onclick="toggleAutoColor()" class="px-2.5 sm:px-3 py-1.5 rounded-full text-[11px] sm:text-xs font-semibold badge-vibrant flex items-center gap-1.5 cursor-pointer shrink-0">
+          <span id="autoDot" class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+          <span id="autoLabel">RGB: ON</span>
+        </button>
+
+        <a href="https://wa.me/62882001125649?text=Halo%20Kyy%C5%BA%2C%20saya%20berkunjung%20dari%20Vortex%20Tools!" target="_blank" rel="noopener noreferrer"
+           class="px-3 py-1.5 rounded-full text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition flex items-center gap-1.5 shrink-0 shadow-lg shadow-emerald-500/20">
+          <span>💬</span>
+          <span class="hidden sm:inline">WhatsApp</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-8 w-full space-y-8">
+
+    <!-- Hero & Kartu Profil Developer Kyyź -->
+    <section class="glass-card rounded-3xl p-5 sm:p-8 relative overflow-hidden">
+      <div class="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
+        <!-- Deskripsi Vortex Tools -->
+        <div class="space-y-3 max-w-2xl">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold badge-vibrant">
+            <span>🚀 Vercel Ready</span>
+            <span>•</span>
+            <span>Dynamic Vibrant UI</span>
+          </div>
+
+          <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight">
+            Vortex <span class="gradient-text">Tools</span>
+          </h1>
+
+          <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+            Platform utilitas kreatif & produktivitas serbaguna dengan tema warna dinamis yang hidup. Lengkap dengan 12 alat siap pakai langsung dari browser.
+          </p>
+        </div>
+
+        <!-- Kartu Profil Resmi Developer -->
+        <div class="w-full lg:w-auto bg-black/45 border border-white/10 rounded-2xl p-4 sm:p-5 space-y-4 shrink-0">
+          <div class="flex items-center gap-4">
+            <!-- Foto Profil Developer (Anti-Broken Image + Bisa Ganti Foto Sendiri) -->
+            <div class="relative shrink-0">
+              <div onclick="openDevModal()" class="w-16 h-16 sm:w-20 sm:h-20 rounded-full p-0.5 avatar-ring cursor-pointer overflow-hidden">
+                <img
+                  id="heroDevAvatar"
+                  alt=""
+                  class="dev-avatar-img w-full h-full object-cover rounded-full bg-slate-900"
+                />
+              </div>
+              <label for="avatarUploadInput" class="absolute -bottom-1 -right-1 w-7 h-7 rounded-full btn-vibrant border-2 border-[#0b0c14] flex items-center justify-center text-xs cursor-pointer shadow-md" title="Upload / Ganti Foto Profil">
+                📷
+              </label>
+              <input type="file" id="avatarUploadInput" accept="image/*" class="hidden" onchange="handleCustomAvatarUpload(event)" />
+            </div>
+
+            <!-- Nama & Nomor Developer -->
+            <div class="space-y-0.5 min-w-0">
+              <div class="text-[10px] uppercase tracking-widest text-slate-400 font-bold">Developer Web</div>
+              <div class="text-xl font-extrabold text-white flex items-center gap-1.5">
+                <span>Kyyź</span>
+                <span class="inline-flex items-center justify-center w-4 h-4 rounded-full bg-sky-500 text-[10px] text-white font-bold" title="Verified Developer">✓</span>
+              </div>
+              <div class="text-xs sm:text-sm font-mono-code text-emerald-400 font-bold tracking-wide">
+                +62 882-0011-25649
+              </div>
+              <div class="text-[11px] font-mono-code text-slate-400">
+                WA: 62882001125649
+              </div>
+            </div>
+          </div>
+
+          <!-- Tombol Aksi Developer -->
+          <div class="grid grid-cols-3 gap-2">
+            <a href="https://wa.me/62882001125649?text=Halo%20Kyy%C5%BA%2C%20saya%20menghubungi%20kamu%20dari%20Vortex%20Tools!" target="_blank" rel="noopener noreferrer"
+               class="col-span-3 sm:col-span-1 px-3 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs text-center transition shadow-md shadow-emerald-500/20">
+              💬 Chat WA
+            </a>
+            <button type="button" onclick="copyText('62882001125649', 'Nomor WhatsApp Kyyź disalin!')" class="col-span-2 sm:col-span-1 px-3 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-semibold transition cursor-pointer">
+              Salin Nomor
+            </button>
+            <button type="button" onclick="openDevModal()" class="col-span-1 px-3 py-2.5 rounded-xl badge-vibrant text-xs font-semibold transition cursor-pointer">
+              QR Dev
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Filter Kategori (Fixed Mobile Tap & Responsive Wrap) -->
+    <section class="space-y-3 relative z-20">
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" data-filter="all" class="filter-btn tab-active px-3.5 py-2.5 rounded-xl text-xs font-bold border border-white/10 bg-white/5 transition">
+          Semua Fitur (12)
+        </button>
+        <button type="button" data-filter="creator" class="filter-btn px-3.5 py-2.5 rounded-xl text-xs font-bold border border-white/10 bg-white/5 hover:bg-white/10 transition">
+          🎨 Kreator & Editing (5)
+        </button>
+        <button type="button" data-filter="utility" class="filter-btn px-3.5 py-2.5 rounded-xl text-xs font-bold border border-white/10 bg-white/5 hover:bg-white/10 transition">
+          ⚡ Produktivitas & Utilitas (5)
+        </button>
+        <button type="button" data-filter="tools" class="filter-btn px-3.5 py-2.5 rounded-xl text-xs font-bold border border-white/10 bg-white/5 hover:bg-white/10 transition">
+          🛠️ Kalkulator & Timer (2)
+        </button>
+      </div>
+
+      <div class="flex items-center justify-between text-xs text-slate-400 px-1">
+        <span id="activeFilterInfo">Menampilkan semua 12 fitur</span>
+        <span>Dev: <strong class="text-white">Kyyź</strong> • <span class="text-emerald-400 font-semibold">● Aktif</span></span>
+      </div>
+    </section>
+
+    <!-- Grid 12 Fitur Lengkap -->
+    <section id="toolsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+
+      <!-- 1. BPM & Tap Tempo -->
+      <div class="tool-card glass-card rounded-2xl p-5 sm:p-6 flex flex-col justify-between space-y-4" data-category="creator">
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="w-10 h-10 rounded-xl badge-vibrant flex items-center justify-center text-lg">🎵</span>
+            <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-white/5 text-slate-300">Editing</span>
+          </div>
+          <h2 class="text-lg font-bold pt-1">BPM & Tap Tempo</h2>
+          <p class="text-xs text-slate-400">Hitung milidetik (ms) per beat atau ketuk tombol mengikuti irama lagu.</p>
+        </div>
+
+        <div class="space-y-3">
+          <div class="flex gap-2">
+            <input type="number" id="bpmInput" value="128" min="1" max="999" oninput="calculateBPM()"
+                   class="w-full bg-black/40 border border-white/10 rounded-xl px-3.5 py-2 text-sm font-mono-code focus:outline-none focus:border-white/30" />
+            <button type="button" id="tapBeatBtn" onclick="tapTempo()" class="px-4 py-2 rounded-xl btn-vibrant text-xs font-bold shrink-0 cursor-pointer">
+              Tap Beat
+            </button>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 text-center">
+            <div class="bg-black/40 p-2 rounded-xl border border-white/5">
+              <div class="text-[10px] text-slate-400">1 Beat</div>
+              <div id="beat1" class="font-mono-code font-bold text-xs text-fuchsia-400">468.8 ms</div>
+            </div>
+            <div class="bg-black/40 p-2 rounded-xl border border-white/5">
+              <div class="text-[10px] text-slate-400">1/2 Beat</div>
+              <div id="beat2" class="font-mono-code font-bold text-xs text-cyan-400">234.4 ms</div>
+            </div>
+            <div class="bg-black/40 p-2 rounded-xl border border-white/5">
+              <div class="text-[10px] text-slate-400">1/4 Beat</div>
+              <div id="beat4" class="font-mono-code font-bold text-xs text-amber-400">117.2 ms</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. Studio Gradien Warna -->
+      <div class="tool-card glass-card rounded-2xl p-5 sm:p-6 flex flex-col justify-between space-y-4" data-category="creator">
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="w-10 h-10 rounded-xl badge-vibrant flex items-center justify-center text-lg">🎨</span>
+            <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-white/5 text-slate-300">Desain</span>
+          </div>
+          <h2 class="text-lg font-bold pt-1">Studio Gradien Warna</h2>
+          <p class="text-xs text-slate-400">Buat kombinasi warna gradien cerah atau atur manual lalu salin kode CSS-nya.</p>
+        </div>
+
+        <div class="space-y-3">
+          <div id="gradPreview" class="h-20 rounded-xl w-full flex items-center justify-center font-mono-code text-xs font-bold text-white shadow-inner transition-all duration-300"
+               style="background: linear-gradient(135deg, #8B5CF6, #EC4899);">
+            #8B5CF6 → #EC4899
+          </div>
+
+          <div class="flex items-center gap-2">
+            <input type="color" id="colorPicker1" value="#8B5CF6" oninput="manualGradient()" class="w-9 h-9 rounded-lg bg-transparent border-0 cursor-pointer shrink-0" title="Warna 1" />
+            <input type="color" id="colorPicker2" value="#EC4899" oninput="manualGradient()" class="w-9 h-9 rounded-lg bg-transparent border-0 cursor-pointer shrink-0" title="Warna 2" />
+            <button type="button" onclick="randomGradient()" class="flex-1 btn-vibrant text-xs font-bold py-2.5 rounded-xl cursor-pointer">
+              Acak Warna
+            </button>
+            <button type="button" onclick="copyGradient()" class="px-3 bg-white/10 hover:bg-white/15 text-xs font-semibold py-2.5 rounded-xl transition cursor-pointer">
+              Salin
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. Kalkulator Rasio & Resolusi -->
+      <div class="tool-card glass-card rounded-2xl p-5 sm:p-6 flex flex-col justify-between space-y-4" data-category="creator">
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="w-10 h-10 rounded-xl badge-vibrant flex items-center justify-center text-lg">📐</span>
+            <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-white/5 text-slate-300">Video & Foto</span>
+          </div>
+          <h2 class="text-lg font-bold pt-1">Rasio & Skala Resolusi</h2>
+          <p class="text-xs text-slate-400">Hitung rasio aspek otomatis dan pilih preset standar konten media sosial.</p>
+        </div>
+
+        <div class="space-y-3">
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="text-[10px] text-slate-400">Lebar (Width)</label>
+              <input type="number" id="resW" value="1920" min="1" oninput="calcRatio()" class="w-full bg-black/40 border border-white/10 rounded-xl px-3 py-1.5 text-xs font-mono-code focus:outline-none" />
+            </div>
+            <div>
+              <label class="text-[10px] text-slate-400">Tinggi (Height)</label>
+              <input type="number" id="resH" value="1080" min="1" oninput="calcRatio()" class="w-full bg-black/40 border border-white/10 rounded-xl px-3 py-1.5 text-xs font-mono-code focus:outline-none" />
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between bg-black/40 px-3.5 py-2.5 rounded-xl border border-white/5">
+            <span class="text-xs text-slate-400">Aspect Ratio:</span>
+            <span id="ratioResult" class="font-mono-code font-bold text-sm gradient-text">16 : 9</span>
+          </div>
+
+          <div class="grid grid-cols-3 gap-1.5">
+            <button type="button" onclick="setPresetRes(1080, 1920)" class="bg-white/5 hover:bg-white/10 py-1.5 rounded-lg text-[11px] font-semibold transition cursor-pointer">9:16 Reels</button>
+            <button type="button" onclick="setPresetRes(1080, 1080)" class="bg-white/5 hover:bg-white/10 py-1.5 rounded-lg text-[11px] font-semibold transition cursor-pointer">1:1 Square</button>
+            <button type="button" onclick="setPresetRes(1920, 1080)" class="bg-white/5 hover:bg-white/10 py-1.5 rounded-lg text-[11px] font-semibold transition cursor-pointer">16:9 HD</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. Text & Caption Stud
